@@ -1,0 +1,38 @@
+# Robots.txt for JM Vertex Technologies PVT LTD
+# Domain: https://jmvertextechnologies.com/
+
+User-agent: *
+Allow: /
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/images/
+
+# Disallow system error pages, admin routes, and internal files
+Disallow: /404.html
+Disallow: /500.html
+Disallow: /offline.html
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /data/admin-auth.json
+Disallow: /scripts/
+Disallow: /*.json$
+Disallow: /*.py$
+
+# Dedicated Crawler Directives
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /assets/images/
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Canonical XML Sitemap
+Sitemap: https://jmvertextechnologies.com/sitemap.xml

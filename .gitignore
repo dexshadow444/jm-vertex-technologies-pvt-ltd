@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+animations/
+.vscode/
+.gemini/
+node_modules/
+.netlify/

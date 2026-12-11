@@ -1,0 +1,30 @@
+{
+  "name": "JM Vertex Technologies PVT LTD",
+  "short_name": "JM Vertex Technologies PVT LTD",
+  "description": "Product engineering and software innovation company building enterprise digital products, SaaS platforms, and intelligent cloud systems.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/images/logo-mark.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/logo-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "productivity",
+    "technology"
+  ],
+  "lang": "en-US"
+}

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Admin Dashboard | JM Vertex Technologies</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/images/logo-mark.png">
+  <link rel="stylesheet" href="assets/css/admin-dashboard.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('jm_admin_theme');
+        var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-cy-admin="true">
+  <!-- Minimal Admin Top Bar -->
+  <header class="adm-header">
+    <div class="adm-header__inner">
+      <a href="index.html" class="adm-brand" aria-label="JM Vertex Technologies">
+        <img src="assets/images/logo-mark.png" alt="" class="adm-brand__logo">
+        <span>JM Vertex Admin</span>
+      </a>
+
+      <div class="adm-header__actions">
+        <button type="button" class="adm-theme-btn" id="theme-toggle-btn" aria-label="Toggle light or dark mode">
+          <svg class="adm-theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="adm-theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="theme-toggle-label">Dark Mode</span>
+        </button>
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="cy-mini-btn">Open Website ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="cy-admin-main">
+    <!-- SIGN IN VIEW -->
+    <section id="admin-auth-view">
+      <div class="cy-auth-wrap">
+        <div class="cy-auth-card">
+          <div class="adm-title-row">
+            <h1 class="t-title-md" id="auth-card-heading">Sign in</h1>
+            <span class="adm-info adm-info--left" tabindex="0" aria-label="Sign in info">i<span class="adm-info__tip" role="tooltip">Sign in with your dashboard email and password.</span></span>
+          </div>
+
+          <!-- Standard Email & Password Sign In -->
+          <form id="auth-password-form" class="cy-form">
+            <div class="cy-field">
+              <label for="auth-email">Email</label>
+              <input id="auth-email" type="email" class="cy-input" required autocomplete="email" placeholder="Enter your email">
+            </div>
+            <div class="cy-field">
+              <label for="auth-password">Password</label>
+              <input id="auth-password" type="password" class="cy-input" required autocomplete="current-password" minlength="6" placeholder="Enter your password">
+            </div>
+
+            <div class="cy-actions">
+              <button type="submit" class="cy-btn" id="btn-pw-signin" style="width: 100%;">Sign In</button>
+            </div>
+          </form>
+
+          <!-- First-Time Setup Form (shown only when no admin account exists yet) -->
+          <form id="auth-setup-form" class="cy-form" style="display: none;">
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="setup-key">Setup Key *</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Setup Key info">i<span class="adm-info__tip" role="tooltip">One-time key configured for your Netlify CMS backend to create the first admin login.</span></span>
+              </div>
+              <input id="setup-key" type="password" class="cy-input" required autocomplete="off" placeholder="Enter server setup key">
+            </div>
+            <div class="cy-field">
+              <label for="setup-email">First Admin Email *</label>
+              <input id="setup-email" type="email" class="cy-input" required autocomplete="email" placeholder="you@jmvertextechnologies.com">
+            </div>
+            <div class="cy-field">
+              <label for="setup-password">Password *</label>
+              <input id="setup-password" type="password" class="cy-input" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+            </div>
+            <div class="cy-actions">
+              <button type="submit" class="cy-btn" id="btn-setup-submit" style="width: 100%;">Create First Admin Account</button>
+            </div>
+          </form>
+
+          <div id="auth-status" class="cy-form-status" role="status" aria-live="polite" style="display: none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="admin-app-view" style="display: none;">
+      <div class="cy-admin-bar">
+        <div class="cy-admin-bar__meta">
+          <span class="cy-pill cy-pill--accent">
+            <span class="cy-pill__dot" aria-hidden="true"></span>
+            <span id="dash-session-label">Signed In</span>
+          </span>
+          <span class="t-label" id="dash-user-email" style="color: var(--stone);"></span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <a href="studio.html" target="_blank" rel="noopener noreferrer" class="cy-mini-btn">Studio ↗</a>
+          <a href="hiring.html" target="_blank" rel="noopener noreferrer" class="cy-mini-btn">Hirings ↗</a>
+          <a href="portfolio.html" target="_blank" rel="noopener noreferrer" class="cy-mini-btn">Works ↗</a>
+          <button type="button" class="cy-mini-btn cy-mini-btn--danger" id="btn-signout">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="cy-grid-4">
+        <div class="cy-cell">
+          <span class="cy-stat-val" id="stat-studio-active">00</span>
+          <div class="adm-title-row">
+            <span class="t-label">Live Studio</span>
+            <span class="adm-info adm-info--left" tabindex="0" aria-label="Live Studio info">i<span class="adm-info__tip" role="tooltip">Enabled posts currently visible on the Studio page.</span></span>
+          </div>
+        </div>
+        <div class="cy-cell">
+          <span class="cy-stat-val" id="stat-hirings-active">00</span>
+          <div class="adm-title-row">
+            <span class="t-label">Open Hirings</span>
+            <span class="adm-info" tabindex="0" aria-label="Open Hirings info">i<span class="adm-info__tip" role="tooltip">Enabled job and internship openings live on the Hiring page.</span></span>
+          </div>
+        </div>
+        <div class="cy-cell">
+          <span class="cy-stat-val" id="stat-works-active">00</span>
+          <div class="adm-title-row">
+            <span class="t-label">Live Works</span>
+            <span class="adm-info" tabindex="0" aria-label="Live Works info">i<span class="adm-info__tip" role="tooltip">Enabled project case studies displayed on the Works page.</span></span>
+          </div>
+        </div>
+        <div class="cy-cell">
+          <span class="cy-stat-val" id="stat-posters-active">00</span>
+          <div class="adm-title-row">
+            <span class="t-label">Active Popups</span>
+            <span class="adm-info adm-info--right" tabindex="0" aria-label="Active Popups info">i<span class="adm-info__tip" role="tooltip">Enabled popup banners shown to website visitors.</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace Tabs -->
+      <div class="cy-tabs" id="admin-workspace-tabs" role="tablist">
+        <button type="button" class="cy-tab is-active" data-admin-tab="studio"><span>Studio</span><span class="cy-tab__count" id="tab-count-studio">00</span></button>
+        <button type="button" class="cy-tab" data-admin-tab="hirings"><span>Hirings</span><span class="cy-tab__count" id="tab-count-hirings">00</span></button>
+        <button type="button" class="cy-tab" data-admin-tab="works"><span>Works</span><span class="cy-tab__count" id="tab-count-works">00</span></button>
+        <button type="button" class="cy-tab" data-admin-tab="posters"><span>Popups</span><span class="cy-tab__count" id="tab-count-posters">00</span></button>
+        <button type="button" class="cy-tab" data-admin-tab="settings"><span>Settings &amp; Access</span><span class="cy-tab__count" id="tab-count-access">00</span></button>
+      </div>
+
+      <div id="dash-toast" class="cy-form-status" role="status" aria-live="polite" style="display: none; margin-bottom: 18px;"></div>
+
+      <!-- TAB 1: STUDIO -->
+      <div data-admin-panel="studio">
+        <div class="cy-admin-split">
+          <form id="studio-form" class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title" id="studio-form-title">Add Studio Post</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Add Studio Post info">i<span class="adm-info__tip" role="tooltip">Create or edit a photo or video showcase post displayed on studio.html.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-studio-reset">Clear</button>
+            </div>
+            <input type="hidden" id="studio-id" value="">
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="studio-media-type">Media Type</label>
+                <select id="studio-media-type" class="cy-select">
+                  <option value="image">Photo / Image</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+              <div class="cy-field">
+                <label for="studio-category">Category *</label>
+                <select id="studio-category" class="cy-select">
+                  <option value="web">Web &amp; Commerce UI</option>
+                  <option value="saas">SaaS &amp; Dashboards</option>
+                  <option value="ai">AI, Cloud &amp; Systems</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label>Upload Photo or Video</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Studio Upload info">i<span class="adm-info__tip" role="tooltip">Upload WebP, PNG, JPG, MP4, or WebM (up to 5MB), or paste a link below.</span></span>
+              </div>
+              <div class="cy-dropzone" id="studio-dropzone">
+                <input type="file" id="studio-file" accept="image/*,video/*">
+                <span class="t-label" style="color: var(--stone);" id="studio-drop-label">Drop photo/video here or click to browse</span>
+                <div class="cy-dropzone__preview" id="studio-file-preview"></div>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="studio-media-url">Media Path / URL *</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Studio Media URL info">i<span class="adm-info__tip" role="tooltip">Filled automatically on upload, or use assets/... or any https:// link.</span></span>
+              </div>
+              <input id="studio-media-url" type="text" class="cy-input" required placeholder="assets/images/... or https://...">
+            </div>
+
+            <div class="cy-field" id="studio-poster-url-wrap" style="display: none;">
+              <div class="adm-title-row">
+                <label for="studio-poster-url">Video Cover Image (Optional)</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Video cover info">i<span class="adm-info__tip" role="tooltip">Thumbnail image displayed before the video plays.</span></span>
+              </div>
+              <div class="cy-inline-upload">
+                <input id="studio-poster-url" type="text" class="cy-input" placeholder="Cover image URL">
+                <span class="cy-upload-pill">
+                  <span id="studio-poster-upload-label">Upload Cover</span>
+                  <input type="file" id="studio-poster-file" accept="image/*">
+                </span>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <label for="studio-heading">Title *</label>
+              <input id="studio-heading" type="text" class="cy-input" required placeholder="e.g. FinTech Dashboard UI">
+            </div>
+
+            <div class="cy-field">
+              <label for="studio-body">Description *</label>
+              <textarea id="studio-body" rows="3" class="cy-textarea" required placeholder="Short summary shown on the card..."></textarea>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="studio-code">Code</label>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Studio Code info">i<span class="adm-info__tip" role="tooltip">Short index label on the card, e.g. D—13.</span></span>
+                </div>
+                <input id="studio-code" type="text" class="cy-input" value="D—13" placeholder="D—13">
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="studio-badge">Badge</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Studio Badge info">i<span class="adm-info__tip" role="tooltip">Tag shown on the corner of the image or video.</span></span>
+                </div>
+                <input id="studio-badge" type="text" class="cy-input" value="LIVE PRODUCT UI" placeholder="LIVE PRODUCT UI">
+              </div>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="studio-tags">Tags</label>
+                <input id="studio-tags" type="text" class="cy-input" placeholder="React · FastAPI · UI">
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="studio-order">Display Order</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Studio Order info">i<span class="adm-info__tip" role="tooltip">Lower numbers appear first on the Studio page.</span></span>
+                </div>
+                <input id="studio-order" type="number" class="cy-input" value="0" min="0" max="999">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="studio-ext-link">External Link (Optional)</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="External Link info">i<span class="adm-info__tip" role="tooltip">Optional live URL opened from the Studio detail view.</span></span>
+              </div>
+              <input id="studio-ext-link" type="text" class="cy-input" placeholder="https://...">
+            </div>
+
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="studio-published">Enabled on website</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Enable Studio info">i<span class="adm-info__tip" role="tooltip">Turn off to hide this post from the Studio page without deleting it.</span></span>
+              </div>
+              <input id="studio-published" type="checkbox" class="cy-switch" checked>
+            </div>
+
+            <div class="cy-actions" style="flex-wrap: wrap;">
+              <button type="submit" class="cy-btn" id="btn-studio-save">Save Studio Post</button>
+              <button type="button" class="cy-btn cy-btn--ghost" id="btn-studio-preview">Preview</button>
+            </div>
+          </form>
+
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">All Studio Posts</h2>
+                <span class="adm-info" tabindex="0" aria-label="All Studio Posts info">i<span class="adm-info__tip" role="tooltip">Enable, disable, preview, edit, or delete Studio posts.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-refresh-studio">Refresh</button>
+            </div>
+            <div id="studio-list" class="cy-admin-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: HIRINGS -->
+      <div data-admin-panel="hirings" style="display: none;">
+        <div class="cy-admin-split">
+          <form id="hiring-form" class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title" id="hiring-form-title">Add Hiring Role</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Add Hiring info">i<span class="adm-info__tip" role="tooltip">Create or edit a job or internship opening on hiring.html and update the application dropdown automatically.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-hiring-reset">Clear</button>
+            </div>
+            <input type="hidden" id="hiring-id" value="">
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="hiring-category">Type *</label>
+                <select id="hiring-category" class="cy-select">
+                  <option value="fulltime">Full-Time Role</option>
+                  <option value="internship">Internship</option>
+                </select>
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="hiring-code">Code</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Hiring Code info">i<span class="adm-info__tip" role="tooltip">Short two-digit card number shown next to the role title (e.g. 08).</span></span>
+                </div>
+                <input id="hiring-code" type="text" class="cy-input" value="08" placeholder="08">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <label for="hiring-title">Role Title *</label>
+              <input id="hiring-title" type="text" class="cy-input" required placeholder="e.g. Full-Stack Engineer">
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="hiring-badge">Status Badge</label>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Hiring Badge info">i<span class="adm-info__tip" role="tooltip">For example: OPEN or URGENT.</span></span>
+                </div>
+                <input id="hiring-badge" type="text" class="cy-input" value="OPEN" placeholder="OPEN">
+              </div>
+              <div class="cy-field">
+                <label for="hiring-schedule">Schedule Label</label>
+                <input id="hiring-schedule" type="text" class="cy-input" value="Full-Time" placeholder="Full-Time or 3–6 Months">
+              </div>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="hiring-location">Location / Mode</label>
+                <input id="hiring-location" type="text" class="cy-input" value="Coimbatore · Hybrid" placeholder="Coimbatore · Hybrid">
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="hiring-order">Display Order</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Hiring Order info">i<span class="adm-info__tip" role="tooltip">Lower numbers appear first on hiring.html.</span></span>
+                </div>
+                <input id="hiring-order" type="number" class="cy-input" value="0" min="0" max="999">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <label for="hiring-description">Role Summary *</label>
+              <textarea id="hiring-description" rows="3" class="cy-textarea" required placeholder="Key responsibilities and core stack..."></textarea>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="hiring-features">Requirements (One per line)</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Requirements info">i<span class="adm-info__tip" role="tooltip">Each line becomes a bullet point inside the role card.</span></span>
+              </div>
+              <textarea id="hiring-features" rows="3" class="cy-textarea" placeholder="1+ yrs production experience&#10;REST APIs &amp; Git workflows"></textarea>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="hiring-apply-role">Form Dropdown Label</label>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Dropdown Label info">i<span class="adm-info__tip" role="tooltip">Option selected when clicking Apply on this role card.</span></span>
+                </div>
+                <input id="hiring-apply-role" type="text" class="cy-input" placeholder="Auto-filled from Role Title if blank">
+              </div>
+              <div class="cy-field">
+                <label for="hiring-cta">Button Text</label>
+                <input id="hiring-cta" type="text" class="cy-input" value="Apply for Vacancy" placeholder="Apply for Vacancy">
+              </div>
+            </div>
+
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="hiring-enabled">Enabled on website</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Enable Hiring info">i<span class="adm-info__tip" role="tooltip">Turn off to close/hide this role temporarily without deleting it.</span></span>
+              </div>
+              <input id="hiring-enabled" type="checkbox" class="cy-switch" checked>
+            </div>
+
+            <div class="cy-actions">
+              <button type="submit" class="cy-btn" id="btn-hiring-save">Save Hiring Role</button>
+            </div>
+          </form>
+
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">All Hiring Openings</h2>
+                <span class="adm-info" tabindex="0" aria-label="All Hirings info">i<span class="adm-info__tip" role="tooltip">Enable, disable, edit, or delete job and internship cards.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-refresh-hirings">Refresh</button>
+            </div>
+            <div id="hirings-list" class="cy-admin-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WORKS (PORTFOLIO) -->
+      <div data-admin-panel="works" style="display: none;">
+        <div class="cy-admin-split">
+          <form id="work-form" class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title" id="work-form-title">Add Work / Case Study</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Add Work info">i<span class="adm-info__tip" role="tooltip">Create or edit a project card showcased on the Selected Works (portfolio.html) page.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-work-reset">Clear</button>
+            </div>
+            <input type="hidden" id="work-id" value="">
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="work-category">Category *</label>
+                <select id="work-category" class="cy-select">
+                  <option value="platforms">Web &amp; SaaS</option>
+                  <option value="ai">AI &amp; Cloud</option>
+                </select>
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="work-code">Code</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Work Code info">i<span class="adm-info__tip" role="tooltip">Short project code shown on the card (e.g. P—09).</span></span>
+                </div>
+                <input id="work-code" type="text" class="cy-input" value="P—09" placeholder="P—09">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label>Upload Project Image</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Work Upload info">i<span class="adm-info__tip" role="tooltip">Upload an image (up to 5MB) or enter an image URL below.</span></span>
+              </div>
+              <div class="cy-dropzone" id="work-dropzone">
+                <input type="file" id="work-file" accept="image/*">
+                <span class="t-label" style="color: var(--stone);" id="work-drop-label">Drop project image here or click to browse</span>
+                <div class="cy-dropzone__preview" id="work-file-preview"></div>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="work-image">Image Path / URL *</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Work Image URL info">i<span class="adm-info__tip" role="tooltip">Filled automatically on upload, or enter assets/... or https://...</span></span>
+              </div>
+              <input id="work-image" type="text" class="cy-input" required placeholder="assets/images/... or https://...">
+            </div>
+
+            <div class="cy-field">
+              <label for="work-title">Project Title *</label>
+              <input id="work-title" type="text" class="cy-input" required placeholder="e.g. CommerceCloud Platform">
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="work-badge">Corner Badge</label>
+                <input id="work-badge" type="text" class="cy-input" value="PRODUCTION" placeholder="PRODUCTION">
+              </div>
+              <div class="cy-field">
+                <label for="work-cat-label">Category Subtitle</label>
+                <input id="work-cat-label" type="text" class="cy-input" placeholder="e.g. FinTech SaaS Platform">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <label for="work-description">Description *</label>
+              <textarea id="work-description" rows="3" class="cy-textarea" required placeholder="What problem this system solved and key architecture..."></textarea>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="work-tags">Tech Stack Tags</label>
+                <input id="work-tags" type="text" class="cy-input" placeholder="Next.js · FastAPI · AWS">
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="work-metric">Impact Metric</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Impact Metric info">i<span class="adm-info__tip" role="tooltip">Highlighted result shown at bottom-right of the card (e.g. 99.9% SLA).</span></span>
+                </div>
+                <input id="work-metric" type="text" class="cy-input" placeholder="99.9% Uptime">
+              </div>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="work-link-url">Action Link URL</label>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Work Link info">i<span class="adm-info__tip" role="tooltip">Destination when clicking the card link (default: contact.html).</span></span>
+                </div>
+                <input id="work-link-url" type="text" class="cy-input" value="contact.html" placeholder="https://... or contact.html">
+              </div>
+              <div class="cy-field">
+                <label for="work-link-label">Action Link Text</label>
+                <input id="work-link-label" type="text" class="cy-input" value="Architecture Inquiry ↗" placeholder="Live Demo ↗">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="work-order">Display Order</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Work Order info">i<span class="adm-info__tip" role="tooltip">Lower numbers appear first on portfolio.html.</span></span>
+              </div>
+              <input id="work-order" type="number" class="cy-input" value="0" min="0" max="999">
+            </div>
+
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="work-enabled">Enabled on website</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Enable Work info">i<span class="adm-info__tip" role="tooltip">Turn off to hide this project card without deleting it.</span></span>
+              </div>
+              <input id="work-enabled" type="checkbox" class="cy-switch" checked>
+            </div>
+
+            <div class="cy-actions">
+              <button type="submit" class="cy-btn" id="btn-work-save">Save Work</button>
+            </div>
+          </form>
+
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">All Portfolio Works</h2>
+                <span class="adm-info" tabindex="0" aria-label="All Works info">i<span class="adm-info__tip" role="tooltip">Enable, disable, edit, or delete portfolio case studies.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-refresh-works">Refresh</button>
+            </div>
+            <div id="works-list" class="cy-admin-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: POPUP BANNERS -->
+      <div data-admin-panel="posters" style="display: none;">
+        <div class="cy-admin-split">
+          <form id="poster-form" class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title" id="poster-form-title">Add New Popup</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Add Popup info">i<span class="adm-info__tip" role="tooltip">Create or edit a popup banner shown when visitors open the website.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-poster-reset">Clear</button>
+            </div>
+            <input type="hidden" id="poster-id" value="">
+
+            <div class="cy-field">
+              <label for="poster-title">Title *</label>
+              <input id="poster-title" type="text" class="cy-input" required placeholder="e.g. Product Launch">
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="poster-media-type">Media Type</label>
+                <select id="poster-media-type" class="cy-select">
+                  <option value="image">Image</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+              <div class="cy-field">
+                <div class="adm-title-row">
+                  <label for="poster-order">Display Order</label>
+                  <span class="adm-info adm-info--right" tabindex="0" aria-label="Display Order info">i<span class="adm-info__tip" role="tooltip">Lower numbers appear first when more than one popup is active.</span></span>
+                </div>
+                <input id="poster-order" type="number" class="cy-input" value="0" min="0" max="999">
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label>Upload Image or Video</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Upload info">i<span class="adm-info__tip" role="tooltip">Supports PNG, JPG, WebP, GIF, MP4, and WebM files.</span></span>
+              </div>
+              <div class="cy-dropzone" id="poster-dropzone">
+                <input type="file" id="poster-file" accept="image/*,video/*">
+                <span class="t-label" style="color: var(--stone);" id="poster-drop-label">Drop image/video here or click to browse</span>
+                <div class="cy-dropzone__preview" id="poster-file-preview"></div>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="poster-media-url">Media URL *</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Media URL info">i<span class="adm-info__tip" role="tooltip">Filled automatically after uploading, or paste any direct image/video link.</span></span>
+              </div>
+              <input id="poster-media-url" type="text" class="cy-input" required placeholder="https://...">
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="poster-link-url">Click Link (Optional)</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Click Link info">i<span class="adm-info__tip" role="tooltip">Page or website opened when a visitor clicks the popup.</span></span>
+              </div>
+              <input id="poster-link-url" type="text" class="cy-input" placeholder="https://...">
+            </div>
+
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="poster-new-tab">Open link in new tab</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="New tab info">i<span class="adm-info__tip" role="tooltip">Opens the click link in a new browser tab instead of leaving the page.</span></span>
+              </div>
+              <input id="poster-new-tab" type="checkbox" class="cy-switch" checked>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label>Screen Position</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Screen Position info">i<span class="adm-info__tip" role="tooltip">Choose where the popup appears on the visitor's screen.</span></span>
+              </div>
+              <input type="hidden" id="poster-position" value="center">
+              <div class="cy-pos-grid" id="poster-pos-grid">
+                <button type="button" class="cy-pos-btn" data-pos="top-left">Top Left</button>
+                <button type="button" class="cy-pos-btn" data-pos="top-center">Top</button>
+                <button type="button" class="cy-pos-btn" data-pos="top-right">Top Right</button>
+                <span class="cy-pos-spacer" aria-hidden="true"></span>
+                <button type="button" class="cy-pos-btn is-active" data-pos="center">Center</button>
+                <span class="cy-pos-spacer" aria-hidden="true"></span>
+                <button type="button" class="cy-pos-btn" data-pos="bottom-left">Bottom Left</button>
+                <button type="button" class="cy-pos-btn" data-pos="bottom-center">Bottom</button>
+                <button type="button" class="cy-pos-btn" data-pos="bottom-right">Bottom Right</button>
+              </div>
+            </div>
+
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="poster-size-preset">Popup Size</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Popup Size info">i<span class="adm-info__tip" role="tooltip">Pick a standard width or adjust custom width and height below.</span></span>
+              </div>
+              <select id="poster-size-preset" class="cy-select">
+                <option value="sm">Small (340px)</option>
+                <option value="md" selected>Medium (520px)</option>
+                <option value="lg">Large (740px)</option>
+                <option value="custom">Custom Size</option>
+              </select>
+            </div>
+
+            <div class="cy-form-row">
+              <div class="cy-field">
+                <label for="poster-width">Max Width: <span id="poster-width-val" style="color: var(--accent);">520px</span></label>
+                <input id="poster-width" type="range" class="cy-range" min="240" max="1000" step="10" value="520">
+              </div>
+              <div class="cy-field">
+                <label for="poster-height">Max Height: <span id="poster-height-val" style="color: var(--accent);">80vh</span></label>
+                <input id="poster-height" type="range" class="cy-range" min="35" max="92" step="1" value="80">
+              </div>
+            </div>
+
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="poster-enabled">Enabled on website</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Show on website info">i<span class="adm-info__tip" role="tooltip">Turn off to keep the popup saved without showing it to visitors.</span></span>
+              </div>
+              <input id="poster-enabled" type="checkbox" class="cy-switch" checked>
+            </div>
+
+            <div class="cy-actions" style="flex-wrap: wrap;">
+              <button type="submit" class="cy-btn" id="btn-poster-save">Save Popup</button>
+              <button type="button" class="cy-btn cy-btn--ghost" id="btn-poster-preview">Preview Popup</button>
+            </div>
+          </form>
+
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">Saved Popups</h2>
+                <span class="adm-info" tabindex="0" aria-label="Saved Popups info">i<span class="adm-info__tip" role="tooltip">Enable, disable, preview, edit, or delete your popup banners.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-refresh-posters">Refresh</button>
+            </div>
+            <div id="posters-list" class="cy-admin-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: SETTINGS & ACCESS -->
+      <div data-admin-panel="settings" style="display: none;">
+        <div class="cy-grid-2" style="margin-bottom: 20px;">
+          <!-- Cookie Banner -->
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">Cookie Banner</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Cookie Banner info">i<span class="adm-info__tip" role="tooltip">Controls the cookie notice shown in the bottom-right corner of public pages.</span></span>
+              </div>
+            </div>
+            <div class="cy-switch-row">
+              <div class="adm-title-row">
+                <label for="cookie-enabled">Show cookie notice</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Show cookie info">i<span class="adm-info__tip" role="tooltip">Turn off to hide the cookie notice on all public pages.</span></span>
+              </div>
+              <input id="cookie-enabled" type="checkbox" class="cy-switch" checked>
+            </div>
+            <div class="cy-field">
+              <label for="cookie-text">Banner Message</label>
+              <input id="cookie-text" type="text" maxlength="160" class="cy-input" value="We use essential cookies to keep this site fast and reliable.">
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <button type="button" class="cy-btn" id="btn-save-cookie-cfg">Save Settings</button>
+              <button type="button" class="cy-btn cy-btn--ghost" id="btn-reset-cookie-consent">Reset My Consent</button>
+              <span class="adm-info" tabindex="0" aria-label="Reset Consent info">i<span class="adm-info__tip" role="tooltip">Clears your browser's saved cookie acceptance notice.</span></span>
+            </div>
+          </div>
+
+          <!-- Change Password & Backup -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <form class="cy-panel" id="dash-change-pw-form">
+              <div class="cy-panel__head">
+                <div class="adm-title-row">
+                  <h2 class="t-card-title">Change Password</h2>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Change Password info">i<span class="adm-info__tip" role="tooltip">Update the password for your currently signed-in dashboard account.</span></span>
+                </div>
+              </div>
+              <div class="cy-form-row">
+                <div class="cy-field">
+                  <label for="dash-new-pw">New Password *</label>
+                  <input id="dash-new-pw" type="password" class="cy-input" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+                </div>
+                <div class="cy-field">
+                  <label for="dash-confirm-pw">Confirm Password *</label>
+                  <input id="dash-confirm-pw" type="password" class="cy-input" required minlength="6" autocomplete="new-password" placeholder="Re-enter password">
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="cy-btn" id="btn-dash-update-pw">Update Password</button>
+              </div>
+            </form>
+
+            <div class="cy-panel">
+              <div class="cy-panel__head">
+                <div class="adm-title-row">
+                  <h2 class="t-card-title">Data Backup</h2>
+                  <span class="adm-info adm-info--left" tabindex="0" aria-label="Backup info">i<span class="adm-info__tip" role="tooltip">Download a JSON backup copy of all live website content.</span></span>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" class="cy-btn cy-btn--ghost" id="btn-export-json">Download site-content.json</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Access & Authorized Emails -->
+        <div class="cy-admin-split">
+          <form class="cy-panel" id="access-form">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">Add Access</h2>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Add Access info">i<span class="adm-info__tip" role="tooltip">Add a new email and password for dashboard login, or update an existing user's password.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-access-reset">Clear</button>
+            </div>
+            <div class="cy-field">
+              <label for="access-email">Email *</label>
+              <input id="access-email" type="email" class="cy-input" required autocomplete="off" placeholder="user@jmvertextechnologies.com">
+            </div>
+            <div class="cy-field">
+              <div class="adm-title-row">
+                <label for="access-password">Password *</label>
+                <span class="adm-info adm-info--left" tabindex="0" aria-label="Access Password info">i<span class="adm-info__tip" role="tooltip">Must be at least 6 characters.</span></span>
+              </div>
+              <input id="access-password" type="password" class="cy-input" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+            </div>
+            <div class="cy-field">
+              <label for="access-password-confirm">Confirm Password *</label>
+              <input id="access-password-confirm" type="password" class="cy-input" required minlength="6" autocomplete="new-password" placeholder="Re-enter password">
+            </div>
+            <div>
+              <button type="submit" class="cy-btn" id="btn-access-add">Add Access</button>
+            </div>
+          </form>
+
+          <div class="cy-panel">
+            <div class="cy-panel__head">
+              <div class="adm-title-row">
+                <h2 class="t-card-title">Authorized Emails</h2>
+                <span class="adm-info" tabindex="0" aria-label="Authorized Emails info">i<span class="adm-info__tip" role="tooltip">Accounts with dashboard access. Delete any account you no longer want to allow.</span></span>
+              </div>
+              <button type="button" class="cy-mini-btn" id="btn-refresh-access">Refresh</button>
+            </div>
+            <div id="access-list" class="adm-access-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Admin Footer -->
+  <footer class="adm-footer">
+    <div class="adm-footer__inner">
+      <span>JM Vertex Technologies · Admin Dashboard</span>
+      <a href="index.html">Back to Website →</a>
+    </div>
+  </footer>
+
+  <script defer src="assets/js/admin-dashboard.js"></script>
+</body>
+</html>
